@@ -20,3 +20,6 @@ media/
 .idea/
 .vscode/
 .DS_Store
+.scanner-tls/
+local-notes/
+outputs/

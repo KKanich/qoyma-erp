@@ -20,13 +20,13 @@ value in the process environment. Never use the test key for a deployment.
 PowerShell example:
 
 ```powershell
-$env:SECRET_KEY = 'temporary-qa-only-key-not-for-deployment'
+$env:SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(50))"
 python manage.py test store.tests.test_unit -v 2
 python manage.py test store -v 2
 python manage.py test qa.test_browser -v 2
 ```
 
-POSIX shells can use `export SECRET_KEY='temporary-qa-only-key-not-for-deployment'`.
+POSIX shells can use `export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"`.
 No separate `runserver`, real accounts, or demo seed command is needed. The live
 test server uses an available local port. For a visible browser demonstration,
 set `QA_HEADED=1` in the process environment before running browser tests.
@@ -44,9 +44,9 @@ expected failures are still open defects even when the job succeeds.
 
 | Layer | Source | Scope |
 |---|---|---|
-| Unit | `store/tests/test_unit.py` | 8 tests of field validators, role guards and service preconditions. `SimpleTestCase` forbids database access. A mocked view checks that denied roles cannot invoke it. |
-| Integration | `store/tests/test_acceptance.py`, `store/tests/test_qa.py` | Existing 14 acceptance tests, 4 additional transaction/HTTP tests, and 2 expected-failure regression cases. Uses real Django models, middleware and a temporary test database. |
-| Backup integration | `store/tests/test_backup.py` | 7 supplied tests exercise actual SQLite files and management commands. These are integration checks, not pure unit tests. |
+| Unit | `src/store/tests/test_unit.py` | 8 tests of field validators, role guards and service preconditions. `SimpleTestCase` forbids database access. A mocked view checks that denied roles cannot invoke it. |
+| Integration | `src/store/tests/test_acceptance.py`, `src/store/tests/test_qa.py` | Existing 14 acceptance tests, 4 additional transaction/HTTP tests, and 2 expected-failure regression cases. Uses real Django models, middleware and a temporary test database. |
+| Backup integration | `src/store/tests/test_backup.py` | 7 supplied tests exercise actual SQLite files and management commands. These are integration checks, not pure unit tests. |
 | Browser E2E | `qa/test_browser.py` | 3 Chromium journeys exercise rendered forms, login, CSRF, JavaScript cart/checkout, HTTP server, persistence, access denial and logout. No business API responses are mocked. |
 
 E01 follows manager receipt → logout → cashier login → sale → persisted stock →
@@ -59,7 +59,7 @@ and Django's [live-server testing support](https://docs.djangoproject.com/en/5.2
 ## Backup contribution and provenance
 
 The database developer supplied `qoyma-backup-testing-handoff.zip`. QA compared
-its original `store/test_backup.py` with the then-tracked test file: they match after line-ending
+its original `src/store/test_backup.py` with the then-tracked test file: they match after line-ending
 normalization. The archive SHA-256 is:
 
 ```text

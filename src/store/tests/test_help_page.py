@@ -34,4 +34,4 @@ class HelpPageTest(TestCase):
         cashier = User.objects.create_user('cashier', password='pass12345', role='Cashier')
         self.client.force_login(cashier)
         res = self.client.get(reverse('help_page'))
-        self.assertNotContains(res, 'QoymaAdmin2026')
+        self.assertNotContains(res, '<th>Password</th>', html=True)

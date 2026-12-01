@@ -2,7 +2,7 @@
 
 Owner of this document: Aizada Amanova (Systems Analysis & Requirements Lead)
 
-Qoyma is one Django project (`qoyma/`) with one application (`store/`).
+Qoyma is one Django project (`src/qoyma/`) with one application (`src/store/`).
 The code is split in two ways: **by layer** (what kind of work the code does)
 and **by module** (what the user gets).
 
@@ -36,13 +36,13 @@ flowchart TB
 
 | # | Layer | Files | What it does |
 |---|-------|-------|--------------|
-| 1 | Settings | `qoyma/settings.py`, `qoyma/urls.py`, `manage.py`, `.env` | Database, time zone, secret key, main URLs |
-| 2 | Data | `store/models.py`, `store/migrations/`, `schema.sql`, `seed_demo.py` | 9 tables and their rules; demo data |
+| 1 | Settings | `src/qoyma/settings.py`, `src/qoyma/urls.py`, `manage.py`, `.env` | Database, time zone, secret key, main URLs |
+| 2 | Data | `src/store/models.py`, `src/store/migrations/`, `schema.sql`, `seed_demo.py` | 9 tables and their rules; demo data |
 | 3 | Business logic | `services/`, `reporting/`, `management/db_backup.py` | Stock receipt, report numbers, Excel file, backup, role permissions |
 | 4 | Control (views) | `views/`, `admin.py`, `urls.py` | Takes a request, calls the logic, returns a page or JSON |
 | 5 | Security | `views/decorators.py`, `forms.py` | Role check (403), login redirect, form validation |
 | 6 | Interface | `templates/store/*.html` (14 pages), `static/store/` | POS, receive stock, products, report, help, login |
-| 7 | Tests | `store/tests/test_*.py`, `qa/test_browser.py` | Unit, integration, acceptance, stress and browser tests |
+| 7 | Tests | `src/store/tests/test_*.py`, `qa/test_browser.py` | Unit, integration, acceptance, stress and browser tests |
 | 8 | Documentation | `README.md`, `docs/`, `qa/` | User guide, UAT, criteria, QA reports |
 
 ## 2. Data model (9 tables)

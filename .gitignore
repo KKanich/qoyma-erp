@@ -41,3 +41,6 @@ htmlcov/
 
 # Local scanner certificates and private keys
 /.scanner-tls/
+/local-notes/
+/outputs/*.docx
+/outputs/*.pdf

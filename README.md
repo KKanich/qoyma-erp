@@ -1,12 +1,78 @@
-# Qoyma ERP - Grocery Store Management System
+# Qoyma ERP
 
-Qoyma is a lightweight, offline-capable ERP system designed for small grocery stores (such as «Bereke» in Almaty). Built with Python 3.11, Django 5.2, and SQLite.
+**Lecture** Tuesday, 17:00–20:00 · **Group 5** — ERP Module for grocery store · **Team 5**
 
-## System Architecture
-- **Framework**: Django 5.2 (MVT Architecture)
-- **Database**: SQLite with a relational inventory ledger
-- **Security**: Role-Based Access Control (), PBKDF2 password hashing
-- **Transactions**: Atomic updates () for inventory safety
+**Project** ERP Module for grocery store (Qoyma ERP)
+
+| Student ID | GitHub username | My contribution |
+| --- | --- | --- |
+| 24B031644 | [AizadaAmanova](https://github.com/AizadaAmanova) | Requirements, daily sales reports, Excel export, user guide and acceptance testing |
+| 24B032134 | [KKanich](https://github.com/KKanich) | Database schema, backup and recovery, product catalog, stock adjustments and movement history |
+| 24B031887 | [safarinn](https://github.com/safarinn) | POS interface, atomic receipt posting and barcode scanning |
+| 24B031964 | [kalashov](https://github.com/kalashov) | Roles and permissions, staff accounts, environment configuration and Docker setup |
+| 24B032017 | [Ad1let1](https://github.com/Ad1let1) | QA scenarios, browser and stress tests, backup recovery checks and defect tracking |
+
+Qoyma helps a grocery store record sales, receive deliveries and reconcile stock on a local computer. Cashiers sell by barcode. Managers record what arrived or expired and review each day's sales. Admins manage staff access.
+
+## How to run on a new computer
+
+Install Git and Python 3.11 or newer. From a terminal:
+
+```sh
+git clone https://github.com/KKanich/qoyma-erp.git
+cd qoyma-erp
+```
+
+| Step | Windows PowerShell | macOS or Linux |
+| --- | --- | --- |
+| Create a virtual environment | `py -3 -m venv .venv` | `python3 -m venv .venv` |
+| Activate it | `.\.venv\Scripts\Activate.ps1` | `source .venv/bin/activate` |
+| Install packages | `python -m pip install -r requirements.txt` | `python -m pip install -r requirements.txt` |
+| Create local settings (first install) | `Copy-Item .env.example .env` | `cp .env.example .env` |
+
+Generate a key with `python -c "import secrets; print(secrets.token_urlsafe(50))"`. Paste it after `SECRET_KEY=` in your local `.env`. From the repository root:
+
+```sh
+python manage.py migrate
+python manage.py seed_demo
+python manage.py changepassword admin
+python manage.py runserver
+```
+
+Open [the local app](http://127.0.0.1:8000/) and sign in as `admin` with the password you chose at the prompt. To demo the manager or cashier role, run `python manage.py changepassword manager` or `python manage.py changepassword cashier` first. On older installations, use these commands to replace all three previously published demo passwords. Reseeding preserves existing passwords, roles and stock balances.
+
+## How to run with Docker
+
+Clone the repository and create `.env` as above. If you only have Docker installed, generate the key with `docker run --rm python:3.11-slim python -c "import secrets; print(secrets.token_urlsafe(50))"`. Then run:
+
+```sh
+docker compose up --build -d
+docker compose exec web python manage.py changepassword admin
+```
+
+Open [the local app](http://127.0.0.1:8000/) as `admin`. Compose runs migrations and loads the seed data at startup. It mounts the repository into the container, so the database and backups persist on the host. To stop it, run `docker compose down`.
+
+## Demo components
+
+| Component | Status | Where to see it |
+| --- | --- | --- |
+| Five or more functions | Works | Checkout, supplier receiving, catalog editing, expiry write-offs, inventory audit and daily sales export |
+| Multi-language | Missing | The app has English screens and some Russian scanner labels. A language selector and translated workflows are pending. |
+| Search | Works | Search Products by name or barcode. Admins can also search Staff by name or username. |
+| Admin panel | Works | Open [Django Admin](http://127.0.0.1:8000/admin/) or the [Staff page](http://127.0.0.1:8000/users/) as an admin. |
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| [src/store/](src/store/) | Django application, models, views, management commands, migrations and tests |
+| [src/qoyma/](src/qoyma/) | Django settings, root routes and WSGI entry point |
+| [seed/](seed/) | UTF-8 supplier and product data for the demo: 33 products, 8 categories and 2 suppliers |
+| [docs/](docs/) and [qa/](qa/) | Design, acceptance criteria, user guides and browser tests |
+| [.env.example](.env.example) | Local configuration template |
+| [AI_USAGE.md](AI_USAGE.md) | AI-assisted tasks and how the team checked the results |
+
+Run Django commands through `python manage.py` from the project root. For an external WSGI runner, add `src/` to the Python path and use `qoyma.wsgi:application`.
 
 ## Product catalog (ORM)
 
@@ -25,7 +91,7 @@ touching Django permission checkboxes:
 - set a new password when a person forgets theirs;
 - disable and re-enable an account.
 
-The **role is the only thing an admin sets**. `store/services/roles.py` turns it
+The **role is the only thing an admin sets**. `src/store/services/roles.py` turns it
 into Django permissions and the admin-panel flag, so a new Manager can use the
 admin panel and the phone scanner right away. The same rule runs when a role is
 changed in the Django admin, which is why **Staff status** and **User
@@ -66,76 +132,6 @@ maintenance is outside its scope.
 The [presentation workbook](outputs/01a20d0a-1c8c-7583-9cab-dcba88182c4a/inventory-audit-demo.xlsx)
 reconciles a separate demo database. Five cartons received, three sold and one
 damaged take an opening count of 20 to a closing count of 21.
-
-## Team Roles
-1. Systems Analysis & Requirements Lead: Aizada (24B031644)
-2. Data & Database Lead: Kanat (24B032134)
-3. Application & Development Lead: Nurali (24B031887)
-4. Architecture & Security Lead: Ramazan (24B031964)
-5. Testing, Analytics & Integration Lead: Adilet (24B032017)
-
-## How to run on a new computer
-
-Requirements: Python 3.11+ and git.
-
-```bash
-git clone <repository-url>
-cd qoyma-erp
-
-python3 -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-
-cp .env.example .env              # Windows: copy .env.example .env
-```
-
-Open `.env` and put your own random `SECRET_KEY` there. Generate one with:
-
-```bash
-python -c "import secrets; print(secrets.token_urlsafe(50))"
-```
-
-Then create the database and start the server:
-
-```bash
-python manage.py migrate
-python manage.py seed_demo
-python manage.py test store -v 2
-python manage.py runserver
-```
-
-Open http://127.0.0.1:8000/ and log in with a demo user printed by `seed_demo`.
-
-## How to run with Docker
-
-Requirements: Docker Desktop (or Docker Engine with Compose).
-
-```bash
-cp .env.example .env              # Windows: copy .env.example .env
-```
-
-Put your own `SECRET_KEY` into `.env` (see the section below), then:
-
-```bash
-docker compose up --build
-```
-
-The container runs `migrate` and `seed_demo` on every start, then
-`runserver 0.0.0.0:8000`. Open http://localhost:8000/ and log in with a demo
-user printed by `seed_demo`.
-
-The project directory is mounted into the container, so `db.sqlite3` and
-`backup/` stay on the host and code changes reload without rebuilding.
-
-Other commands:
-
-```bash
-docker compose run --rm web python manage.py test store -v 2
-docker compose run --rm web python manage.py backup_db
-docker compose down
-```
-
-Rebuild the image after changing `requirements.txt`: `docker compose build`.
 
 ## Configuration (.env)
 
@@ -179,7 +175,7 @@ defects. Browser tests require `requirements-test.txt` and the Chromium install
 documented there; `python manage.py test store -v 2` runs the non-browser suite.
 
 The testing lead owns the backup test suite and formal verification report.
-The seven automated backup tests are in `store/tests/test_backup.py`; run them with
+The seven automated backup tests are in `src/store/tests/test_backup.py`; run them with
 `python manage.py test store.tests.test_backup -v 2`. They use temporary databases.
 See the backup runbook for the recovery drill and covered acceptance scenarios.
 
@@ -254,9 +250,9 @@ Cashier gets **403 Forbidden** on both pages.
 **Acceptance criteria:** `docs/daily_sales_report_criteria.md` (AC-D1…AC-D12)
 
 **Code:**
-- `store/reporting/sales.py` — `daily_sales_summary()` calculations
-- `store/views/reports.py` — `report_page`, `report_csv`
-- `store/templates/store/report.html`, `store/templates/store/admin_index.html`
+- `src/store/reporting/sales.py` — `daily_sales_summary()` calculations
+- `src/store/views/reports.py` — `report_page`, `report_csv`
+- `src/store/templates/store/report.html`, `src/store/templates/store/admin_index.html`
 
 **Tests:**
 ```bash
@@ -330,7 +326,7 @@ check the form before continuing. Unknown codes do not create products automatic
 The catalog is loaded when the Mac form opens; newly created products require a new form.
 Camera frames stay on the phone; only the barcode and request UUID go to the server.
 
-ZXing Browser 0.1.5 is vendored under `store/static/store/vendor/` with its license,
+ZXing Browser 0.1.5 is vendored under `src/store/static/store/vendor/` with its license,
 so camera decoding does not depend on a runtime CDN request. QR generation uses
 `qrcode==8.2`. The manual code field on the phone page is a fallback and permits
 relay testing without camera hardware. It does not substitute for a real-device

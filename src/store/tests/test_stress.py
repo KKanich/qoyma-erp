@@ -3,6 +3,7 @@ import csv
 import io
 import json
 import re
+import secrets
 import sqlite3
 import tempfile
 import threading
@@ -628,6 +629,10 @@ class AllORMFunctionsStressTests(TestCase):
 
     def test_seed_demo_command_idempotency_and_permissions(self):
         call_command('seed_demo')
+        cashier = User.objects.get(username='cashier')
+        self.assertFalse(cashier.has_usable_password())
+        cashier.set_password(secrets.token_urlsafe(24))
+        cashier.save(update_fields=['password'])
         first_counts = (
             User.objects.count(),
             Category.objects.count(),
@@ -635,6 +640,7 @@ class AllORMFunctionsStressTests(TestCase):
             Product.objects.count(),
         )
         call_command('seed_demo')
+        self.assertEqual(User.objects.get(pk=cashier.pk).password, cashier.password)
         second_counts = (
             User.objects.count(),
             Category.objects.count(),

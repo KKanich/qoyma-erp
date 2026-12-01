@@ -104,8 +104,4 @@ Press **Log out** at the top right when you finish your shift.
 
 ## Demo accounts
 
-| Role    | Login   | Password         |
-|---------|---------|------------------|
-| Cashier | cashier | QoymaCashier2026 |
-| Manager | manager | QoymaManager2026 |
-| Admin   | admin   | QoymaAdmin2026   |
+The demo usernames are `cashier`, `manager` and `admin`. On first setup, choose a password for each account you intend to use with `python manage.py changepassword USERNAME`.

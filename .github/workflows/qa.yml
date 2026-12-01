@@ -12,8 +12,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      SECRET_KEY: ci-only-test-key-not-for-deployment
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,6 +21,8 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-test.txt
+      - name: Generate a temporary Django key for this run
+        run: python -c "import secrets; print('SECRET_KEY=' + secrets.token_urlsafe(50))" >> "$GITHUB_ENV"
       - run: python -m pip install -r requirements-test.txt
       - run: python -m playwright install --with-deps chromium
       - run: python manage.py test store qa.test_browser -v 2

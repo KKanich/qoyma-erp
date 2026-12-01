@@ -3,7 +3,7 @@
 ## Provenance
 
 - Branch: `stress-test` created from `orm` (`e98fb947246a25447970e7732da3b005d7ef7ce4`).
-- Test module: [`store/tests/test_stress.py`](../store/tests/test_stress.py).
+- Test module: [`src/store/tests/test_stress.py`](../src/store/tests/test_stress.py).
 - Production application code was not modified on this branch.
 
 ## Execution Summary
@@ -16,7 +16,7 @@ Executed in the local Python 3.11 virtual environment (`./venv/bin/python`) with
 | `python manage.py test store.tests.test_stress -v 2` | 15 | 15 | 0 | 0 | 11.867 s |
 | `python manage.py test store -v 2` | 80 | 78 | 2 | 0 | 23.089 s |
 
-The two expected failures in `store` (`test_d01_json_array_should_return_400_not_500`, `test_d02_nan_quantity_should_return_400_not_500` in [`store/tests/test_qa.py`](../store/tests/test_qa.py)) correspond to open defects `QA-01` and `QA-02` documented in [`qa/DEFECTS.md`](../qa/DEFECTS.md).
+The two expected failures in `store` (`test_d01_json_array_should_return_400_not_500`, `test_d02_nan_quantity_should_return_400_not_500` in [`src/store/tests/test_qa.py`](../src/store/tests/test_qa.py)) correspond to open defects `QA-01` and `QA-02` documented in [`qa/DEFECTS.md`](../qa/DEFECTS.md).
 
 ## 1. Parameter Stress Matrix (`ParameterStressTests`)
 
@@ -65,6 +65,6 @@ The two expected failures in `store` (`test_d01_json_array_should_return_400_not
 
 ## 4. Observations & Known Edge Cases
 
-- In `store/services/receiving.py` (`receive_stock`), `receipt.total_amount` is assigned `total` without `.quantize(Decimal('0.01'))` before `receipt.save()`, so an unrefreshed instance may hold extra decimal places in memory until `refresh_from_db()` reads the 2-decimal DB value (unlike `StockReceipt.post()`, which explicitly quantizes `total`).
+- In `src/store/services/receiving.py` (`receive_stock`), `receipt.total_amount` is assigned `total` without `.quantize(Decimal('0.01'))` before `receipt.save()`, so an unrefreshed instance may hold extra decimal places in memory until `refresh_from_db()` reads the 2-decimal DB value (unlike `StockReceipt.post()`, which explicitly quantizes `total`).
 - As previously documented in [`qa/DEFECTS.md`](../qa/DEFECTS.md) (`QA-01`, `QA-02`), `pos_checkout` and `stock_receipt_api` do not normalize non-object JSON payloads (such as `[]`) or non-finite decimals (`NaN`) before dictionary/comparison operations.
 - Under Django's default `:memory:` SQLite test configuration, `LiveServerTestCase` shares one `sqlite3` connection across WSGI threads via `connections_override`; concurrent HTTP requests against `:memory:` SQLite contend on that shared connection, whereas sequential HTTP requests over TCP/WSGI and separate-thread `StockReceipt.post()` calls with thread-local connections execute reliably.
