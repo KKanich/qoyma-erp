@@ -3,6 +3,7 @@ from django.contrib.auth.admin import UserAdmin
 
 from .models import (Category, Product, Sale, SaleItem, StockReceipt,
                      StockReceiptItem, Supplier, User)
+from .services.roles import apply_role
 
 
 @admin.register(User)
@@ -14,6 +15,12 @@ class QoymaUserAdmin(UserAdmin):
         ('Qoyma role', {'fields': ('role',)}),
     )
     list_display = ('username', 'role', 'is_staff')
+    # Both are derived from the role, see services/roles.py and /users/.
+    readonly_fields = ('is_staff', 'user_permissions')
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        apply_role(form.instance)
 
 
 @admin.register(Product)

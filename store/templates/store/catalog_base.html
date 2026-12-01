@@ -19,7 +19,7 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body>
-<header><b>Qoyma — Product catalog</b><nav><a href="{% url 'pos_page' %}">POS</a><a href="{% url 'product_list' %}">Products</a><a href="{% url 'receive_page' %}">Receive stock</a></nav></header>
+<header><b>Qoyma — Product catalog</b><nav><a href="{% url 'pos_page' %}">POS</a><a href="{% url 'product_list' %}">Products</a><a href="{% url 'receive_page' %}">Receive stock</a>{% if request.user.role == 'Admin' %}<a href="{% url 'user_list' %}">Staff</a>{% endif %}</nav></header>
 <main>
   {% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}
   {% block content %}{% endblock %}

@@ -15,7 +15,7 @@
   </div>
   <div>
     <span>{{ request.user.username }} ({{ request.user.role }})</span>
-    {% if request.user.role != 'Cashier' %}<a href="/products/">Products</a><a href="/receive/">Receive stock</a><a href="/report/">Daily report</a><a href="/api/alerts/">Alerts</a><a href="/admin/">Admin panel</a>{% endif %}<a href="/help/">Help</a>
+    {% if request.user.role != 'Cashier' %}<a href="/products/">Products</a><a href="/receive/">Receive stock</a><a href="/report/">Daily report</a><a href="/api/alerts/">Alerts</a>{% if request.user.role == 'Admin' %}<a href="/users/">Staff</a>{% endif %}<a href="/admin/">Admin panel</a>{% endif %}<a href="/help/">Help</a>
     <form method="post" action="/logout/" class="logout-form">{% csrf_token %}<button class="link" type="submit">Log out</button></form>
   </div>
 </header>

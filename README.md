@@ -15,6 +15,33 @@ create, edit and safely delete products through Django ORM views. Stock stays
 under receipt, sale and physical-count workflows. See [the ORM demo guide](docs/orm_catalog.md) for
 presentation steps, implementation details and tests.
 
+## Staff accounts (Admin)
+
+Admins open `/users/` from the POS **Staff** link to run the team without
+touching Django permission checkboxes:
+
+- create an account and give it a role;
+- change someone's role, name or login;
+- set a new password when a person forgets theirs;
+- disable and re-enable an account.
+
+The **role is the only thing an admin sets**. `store/services/roles.py` turns it
+into Django permissions and the admin-panel flag, so a new Manager can use the
+admin panel and the phone scanner right away. The same rule runs when a role is
+changed in the Django admin, which is why **Staff status** and **User
+permissions** are read-only there.
+
+| Role | Can do |
+|------|--------|
+| Cashier | Sell at the POS, read the help page |
+| Manager | Also catalog, stock receipts, adjustments, audit, reports, phone scanner, admin panel |
+| Admin | Also staff accounts at `/users/` |
+
+Accounts are never deleted: sales, receipts and adjustments keep the name of the
+person who made them (`on_delete=RESTRICT`). Disable the account instead. An
+admin cannot change their own role or disable their own account, so the store
+cannot be left without an administrator.
+
 ## Inventory adjustments and audit
 
 Managers and Admins can open **Products → Adjust stock** and choose how to enter a correction.

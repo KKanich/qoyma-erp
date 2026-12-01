@@ -2,26 +2,17 @@
 from datetime import timedelta
 from decimal import Decimal
 
-from django.contrib.auth.models import Permission
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from store.models import Category, Product, Supplier, User
+from store.services.roles import apply_role
 
 DEMO_USERS = [
     # username, password, role, is_staff, is_superuser
     ('admin', 'QoymaAdmin2026', 'Admin', True, True),
     ('manager', 'QoymaManager2026', 'Manager', True, False),
     ('cashier', 'QoymaCashier2026', 'Cashier', False, False),
-]
-
-MANAGER_PERMS = [
-    'add_product', 'change_product', 'view_product',
-    'add_category', 'change_category', 'view_category',
-    'add_supplier', 'change_supplier', 'view_supplier',
-    'add_stockreceipt', 'change_stockreceipt', 'view_stockreceipt',
-    'add_stockreceiptitem', 'change_stockreceiptitem', 'view_stockreceiptitem',
-    'view_sale', 'view_saleitem',
 ]
 
 
@@ -38,9 +29,7 @@ class Command(BaseCommand):
             user.is_superuser = is_superuser
             user.set_password(password)
             user.save()
-            if role == 'Manager':
-                user.user_permissions.set(Permission.objects.filter(
-                    content_type__app_label='store', codename__in=MANAGER_PERMS))
+            apply_role(user)
 
         cats = {}
         for cat_name in ['Dairy', 'Bakery', 'Meat', 'Drinks', 'Grocery', 'Sweets', 'Fruits & Vegetables', 'Ұлттық өнімдер']:

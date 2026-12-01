@@ -81,7 +81,24 @@ Press **Download Excel** to get a ready report file `sales_YYYY-MM-DD.xlsx` with
 
 **Download CSV** gives raw data for other programs (for Excel, use **Download Excel**).
 
-## 6. Log out
+## 6. Admin: staff accounts
+
+Press **Staff** at the top. You see everyone who works in the store.
+
+- **+ New account** — enter a login, a name, a password and choose the role.
+- **Edit** — change the login, the name or the role.
+- **Set password** — give a person a new password when they forget theirs.
+- **Disable / Enable** — a disabled person cannot log in any more.
+
+The role is all you set: **Cashier** sells at the POS, **Manager** also keeps
+products, receives goods and reads reports, **Admin** also manages these
+accounts. The system gives each role its rights by itself.
+
+Accounts are never deleted, because sales and deliveries keep the name of the
+person who made them. Disable the account instead. You cannot change your own
+role or disable yourself, so the store is never left without an admin.
+
+## 7. Log out
 
 Press **Log out** at the top right when you finish your shift.
 

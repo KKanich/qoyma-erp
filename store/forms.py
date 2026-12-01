@@ -1,10 +1,11 @@
 from decimal import Decimal
 
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import ValidationError
 
 from store.services.adjustments import adjusted_balance
-from .models import Product
+from .models import Product, User
 
 
 class ProductForm(forms.ModelForm):
@@ -42,3 +43,17 @@ class StockCountForm(forms.Form):
             except ValidationError as error:
                 self.add_error('counted', error)
         return data
+
+
+class StaffForm(forms.ModelForm):
+    """Edit an existing account. The role decides the permissions, see services/roles.py."""
+
+    class Meta:
+        model = User
+        fields = ['username', 'first_name', 'last_name', 'role']
+
+
+class StaffCreateForm(UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ['username', 'first_name', 'last_name', 'role']

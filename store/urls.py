@@ -2,7 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from . import views
-from .views import catalog, guide, inventory, phone_scanner
+from .views import catalog, guide, inventory, phone_scanner, users
 
 urlpatterns = [
     path('scanner/sessions/', phone_scanner.create_session, name='scanner_create'),
@@ -20,6 +20,11 @@ urlpatterns = [
     path('products/new/', catalog.product_edit, name='product_create'),
     path('products/<int:pk>/edit/', catalog.product_edit, name='product_edit'),
     path('products/<int:pk>/delete/', catalog.product_delete, name='product_delete'),
+    path('users/', users.user_list, name='user_list'),
+    path('users/new/', users.user_edit, name='user_create'),
+    path('users/<int:pk>/edit/', users.user_edit, name='user_edit'),
+    path('users/<int:pk>/password/', users.user_password, name='user_password'),
+    path('users/<int:pk>/active/', users.user_toggle_active, name='user_toggle_active'),
     path('', views.pos_page, name='pos_page'),
     path('login/', auth_views.LoginView.as_view(template_name='store/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),

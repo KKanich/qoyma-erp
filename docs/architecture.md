@@ -38,7 +38,7 @@ flowchart TB
 |---|-------|-------|--------------|
 | 1 | Settings | `qoyma/settings.py`, `qoyma/urls.py`, `manage.py`, `.env` | Database, time zone, secret key, main URLs |
 | 2 | Data | `store/models.py`, `store/migrations/`, `schema.sql`, `seed_demo.py` | 9 tables and their rules; demo data |
-| 3 | Business logic | `services/`, `reporting/`, `management/db_backup.py` | Stock receipt, report numbers, Excel file, backup |
+| 3 | Business logic | `services/`, `reporting/`, `management/db_backup.py` | Stock receipt, report numbers, Excel file, backup, role permissions |
 | 4 | Control (views) | `views/`, `admin.py`, `urls.py` | Takes a request, calls the logic, returns a page or JSON |
 | 5 | Security | `views/decorators.py`, `forms.py` | Role check (403), login redirect, form validation |
 | 6 | Interface | `templates/store/*.html` (14 pages), `static/store/` | POS, receive stock, products, report, help, login |
@@ -74,6 +74,7 @@ erDiagram
 | Module | What the user gets | Code | Tests | Owner (role) |
 |--------|--------------------|------|-------|--------------|
 | Login and roles | Log in / out; Cashier, Manager, Admin; 403 for wrong role | `views/decorators.py`, `login.html` | `test_unit.py`, `test_acceptance.py` (AC-03, AC-04) | Architecture & Security |
+| Staff accounts | Admin creates accounts, sets roles and passwords, disables people; the role grants the Django permissions | `views/users.py`, `services/roles.py`, `users.html` | `test_users.py` | Architecture & Security |
 | POS (sales) | Sell by barcode, choose Cash / Kaspi QR / Card | `views.pos_checkout`, `pos.html` | `test_acceptance.py` (AC-01, AC-02), `test_qa.py` | Application & Development |
 | Stock receipt | Goods from a supplier increase stock | `services.receive_stock`, `receive.html`, `admin.py` | `test_acceptance.py` (AC-R1–AC-R4), `test_receipt_integration.py` | Requirements; Application & Development |
 | Phone scanner | Scan barcodes with the phone camera | `phone_scanner.py`, `phone_scanner.html` | `test_phone_scanner.py` | Application & Development |
@@ -109,6 +110,6 @@ sequenceDiagram
 ## 5. Rules that hold across all modules
 
 - **Atomic changes:** sales, receipts and adjustments save everything or nothing (`transaction.atomic()`).
-- **One place for each rule:** product rules live in `models.Product`; role rules in `views/decorators.py`.
+- **One place for each rule:** product rules live in `models.Product`; role access in `views/decorators.py`; role permissions in `services/roles.py`.
 - **Every stock change leaves a trace** in `StockMovement`.
 - **Every module has its own tests**; the whole suite runs with `python manage.py test store`.
