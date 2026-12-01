@@ -79,6 +79,37 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000/ and log in with a demo user printed by `seed_demo`.
 
+## How to run with Docker
+
+Requirements: Docker Desktop (or Docker Engine with Compose).
+
+```bash
+cp .env.example .env              # Windows: copy .env.example .env
+```
+
+Put your own `SECRET_KEY` into `.env` (see the section below), then:
+
+```bash
+docker compose up --build
+```
+
+The container runs `migrate` and `seed_demo` on every start, then
+`runserver 0.0.0.0:8000`. Open http://localhost:8000/ and log in with a demo
+user printed by `seed_demo`.
+
+The project directory is mounted into the container, so `db.sqlite3` and
+`backup/` stay on the host and code changes reload without rebuilding.
+
+Other commands:
+
+```bash
+docker compose run --rm web python manage.py test store -v 2
+docker compose run --rm web python manage.py backup_db
+docker compose down
+```
+
+Rebuild the image after changing `requirements.txt`: `docker compose build`.
+
 ## Configuration (.env)
 
 `SECRET_KEY` and `DEBUG` are read from environment variables, so they are not
