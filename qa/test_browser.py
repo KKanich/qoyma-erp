@@ -66,6 +66,22 @@ class BrowserJourneys(StaticLiveServerTestCase):
             self.page.get_by_role('link', name='Download Excel').click()
         self.assertTrue(download.value.suggested_filename.endswith('.xlsx'))
 
+    def test_manager_writes_off_damage_by_quantity(self):
+        self.login('browser-manager')
+        self.page.get_by_role('link', name='Products', exact=True).click()
+        self.page.get_by_role('link', name='Adjust stock').click()
+        self.page.get_by_role('link', name='Remove stock').click()
+        amount = self.page.get_by_label('Quantity to remove')
+        amount.fill('21')
+        expect(self.page.locator('#adjustment-preview')).to_contain_text('exceeds the stock on hand')
+        amount.fill('2.25')
+        expect(self.page.locator('#adjustment-preview')).to_have_text('Change -2.25 · Stock after posting 17.75')
+        self.page.get_by_label('Reason for the difference').fill('Damaged stock')
+        self.page.get_by_role('button', name='Post adjustment').click()
+        row = self.page.get_by_role('row').filter(has_text='Damaged stock')
+        expect(row.get_by_role('cell').nth(5)).to_have_text('-2.25')
+        expect(row.get_by_role('cell').nth(6)).to_have_text('17.75')
+
     def test_e01_manager_receives_then_cashier_sells_and_logs_out(self):
         self.login('browser-manager')
         self.page.get_by_role('link', name='Receive stock', exact=True).click()

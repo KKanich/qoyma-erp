@@ -1,18 +1,37 @@
 {% extends 'store/catalog_base.html' %}
+{% load static %}
 {% block title %}Adjust stock{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'store/css/adjust_stock.css' %}">
+  <script src="{% static 'store/js/adjust_stock.js' %}" defer></script>
+{% endblock %}
 {% block content %}
-<section class="editor">
+<section class="editor adjustment">
   <h1>Adjust stock</h1>
-  <p>{{ product.name }} · {{ product.barcode }}</p>
-  <p>Recorded stock when count opened <strong>{{ form.expected.value }}</strong></p>
-  <form method="post">{% csrf_token %}
+  <p><strong>{{ product.name }}</strong><br><span class="muted">Barcode {{ product.barcode }}</span></p>
+  <nav class="adjustment-modes" aria-label="Adjustment type">
+    <a href="?mode=count" {% if mode == 'count' %}aria-current="page"{% endif %}>Physical count</a>
+    <a href="?mode=remove" {% if mode == 'remove' %}aria-current="page"{% endif %}>Remove stock</a>
+    <a href="?mode=add" {% if mode == 'add' %}aria-current="page"{% endif %}>Add stock</a>
+  </nav>
+  <p>{% if mode == 'count' %}Enter the total quantity you counted on the shelf and in storage.
+     {% elif mode == 'remove' %}Enter how many units you took out of stock, for example after damage or expiry.
+     {% else %}Enter how many extra units you found. For a supplier delivery, use <a href="{% url 'receive_page' %}">Receive stock</a>.{% endif %}</p>
+  <form method="post" data-mode="{{ mode }}" id="adjustment-form">{% csrf_token %}
     {{ form.non_field_errors }}
-    {% if form.non_field_errors %}<p><a href="{% url 'adjust_stock' product.pk %}">Open a fresh count</a></p>{% endif %}
+    {% if stale %}<p><a href="?mode={{ mode }}">Open a fresh count</a></p>{% endif %}
     {% for field in form.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
-    {% for field in form.visible_fields %}
-      <div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
-    {% endfor %}
-    <button type="submit">Post adjustment</button> <a href="{% url 'product_list' %}">Cancel</a>
+    <p>Recorded stock when opened <strong>{{ form.expected.value }}</strong></p>
+    <div class="field">{{ form.counted.label_tag }}{{ form.counted }}{{ form.counted.errors }}</div>
+    <output id="adjustment-preview" for="{{ form.counted.id_for_label }}" aria-live="polite"></output>
+    <div class="field">{{ form.reason.label_tag }}{{ form.reason }}{{ form.reason.errors }}</div>
+    <datalist id="adjustment-reasons">
+      {% if mode != 'add' %}<option value="Damaged stock"><option value="Expired stock">{% endif %}
+      {% if mode != 'remove' %}<option value="Stock found during count">{% endif %}
+      <option value="Shelf recount">
+    </datalist>
+    {% if not stale %}<button type="submit">Post adjustment</button>{% endif %}
+    <a href="{% url 'product_list' %}">Cancel</a>
   </form>
 </section>
 {% endblock %}

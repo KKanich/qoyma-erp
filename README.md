@@ -17,11 +17,16 @@ presentation steps, implementation details and tests.
 
 ## Inventory adjustments and audit
 
-Managers and Admins can open **Products → Adjust stock**, enter the physical
-count and explain the difference. Posting saves the new balance and its audit
-entry in one transaction. If another movement posts while the count is open,
-reload the form and recount. Corrections use a new entry so the original
-reason and balance remain visible.
+Managers and Admins can open **Products → Adjust stock** and choose how to enter a correction.
+
+- **Physical count** sets the balance to the total counted on the shelf and in storage.
+- **Remove stock** writes off a known quantity. With 20 cartons on hand and two damaged, enter 2 to leave 18.
+- **Add stock** records extra units found during a count. Use **Receive stock** for supplier deliveries.
+
+Review the change and resulting balance, select or type a reason, then post.
+Posting saves the balance and audit entry together. If stock moved while the
+form was open, open a fresh count and check it again. Corrections use a new
+entry so the original reason and balance remain visible.
 
 Open **Products → Inventory audit → Download Excel** to review all recorded
 sales, receipts and adjustments, including the user, time, product, source or

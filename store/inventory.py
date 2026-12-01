@@ -1,46 +1,46 @@
 """Physical stock counts and the inventory audit trail."""
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db import transaction
-from django.db.models import Max
-from django.db.models.functions import Round
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
+from .adjustments import StockChanged, post_adjustment, products_with_stock_version
 from .decorators import role_required
 from .excel_export import build_inventory_workbook
 from .forms import StockCountForm
-from .models import Product, StockMovement
+from .models import StockMovement
 
 
 @role_required('Manager', 'Admin')
 @require_http_methods(['GET', 'POST'])
 def adjust_stock(request, pk):
-    product = get_object_or_404(Product.objects.annotate(last_move=Max('stockmovement__id')), pk=pk)
-    form = StockCountForm(request.POST if request.method == 'POST' else None, initial={
-        'expected': product.quantity, 'last_movement': product.last_move or 0,
+    mode = request.GET.get('mode', 'count')
+    if mode not in StockCountForm.quantity_labels:
+        raise Http404('Unknown adjustment type.')
+    product = get_object_or_404(products_with_stock_version(), pk=pk)
+    form = StockCountForm(request.POST if request.method == 'POST' else None, mode=mode, initial={
+        'expected': product.quantity, 'last_movement': product.last_move,
     })
+    stale = False
     if request.method == 'POST' and form.is_valid():
         data = form.cleaned_data
-        if data['counted'] == data['expected']:
-            form.add_error('counted', 'The count matches the recorded balance.')
+        try:
+            movement = post_adjustment(
+                product, expected=data['expected'], last_movement=data['last_movement'],
+                after=data['after'], reason=data['reason'], actor=request.user,
+            )
+        except StockChanged:
+            stale = True
+            form.add_error(None, 'Stock changed since this count was opened. Reload the page and check the stock again.')
         else:
-            with transaction.atomic():
-                # The first statement takes the SQLite write lock. Verify both the
-                # balance and the ledger version, even if stock returned to its old value.
-                current = Product.objects.alias(balance=Round('quantity', 2)).filter(
-                    pk=pk, balance=data['expected'],
-                ).exclude(stockmovement__pk__gt=data['last_movement'])
-                if current.update(quantity=data['counted']):
-                    product.refresh_from_db()
-                    movement = StockMovement.record(product, data['expected'], request.user,
-                                                    reason=data['reason'])
-                    messages.success(request, f'Adjustment #{movement.pk} saved for {product.name}.')
-                    return redirect('inventory_audit')
-            form.add_error(None, 'Stock changed since this count was opened. Reload the page and recount.')
-    return render(request, 'store/adjust_stock.html', {'product': product, 'form': form})
+            messages.success(request, f'Adjustment #{movement.pk} saved for {product.name}. '
+                                      f'{movement.before:.2f} → {movement.after:.2f} ({movement.change:+.2f}).')
+            return redirect('inventory_audit')
+    return render(request, 'store/adjust_stock.html', {
+        'product': product, 'form': form, 'mode': mode, 'stale': stale,
+    })
 
 
 def movement_rows():

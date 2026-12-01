@@ -1,0 +1,56 @@
+import csv
+
+from django.http import HttpResponse
+from django.shortcuts import render
+from django.utils import timezone
+
+from ..decorators import role_required
+from ..excel_export import build_sales_workbook
+from ..models import Sale, SaleItem
+from ..reports import daily_sales_summary, sales_rows
+
+
+@role_required('Manager', 'Admin')
+def report_page(request):
+    """Daily sales report dashboard for the manager (AC-D1..AC-D8, AC-D11)."""
+    summary = daily_sales_summary()
+    return render(request, 'store/report.html', {'s': summary})
+
+
+@role_required('Manager', 'Admin')
+def report_csv(request):
+    """Download today's sales as a CSV file (AC-D9, AC-D10)."""
+    day = timezone.localdate()
+    response = HttpResponse(content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = f'attachment; filename="sales_{day}.csv"'
+    response.write('\ufeff')  # so Excel shows Kazakh/Russian letters correctly
+    writer = csv.writer(response)
+    writer.writerow(['sale_id', 'time', 'cashier', 'product', 'qty',
+                     'unit_price', 'subtotal', 'payment'])
+    items = (SaleItem.objects.filter(sale__created_at__date=day)
+             .select_related('sale', 'sale__cashier', 'product')
+             .order_by('sale__created_at', 'id'))
+    for item in items:
+        writer.writerow([
+            item.sale.id,
+            timezone.localtime(item.sale.created_at).strftime('%H:%M'),
+            item.sale.cashier.username,
+            item.product.name,
+            item.quantity,
+            item.unit_price,
+            item.subtotal,
+            item.sale.payment_method,
+        ])
+    return response
+
+
+@role_required('Manager', 'Admin')
+def report_xlsx(request):
+    """Download today's report as a formatted Excel file (fixes UAT defect D-01)."""
+    summary = daily_sales_summary()
+    workbook = build_sales_workbook(summary, sales_rows(summary['day']), dict(Sale.PAYMENT_CHOICES))
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    response['Content-Disposition'] = f'attachment; filename="sales_{summary["day"]}.xlsx"'
+    workbook.save(response)
+    return response

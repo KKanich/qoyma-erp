@@ -48,6 +48,32 @@ class InventoryAuditTests(TestCase):
         self.assertEqual(self.product.quantity, 20)
         self.assertEqual(StockMovement.objects.count(), 2)
 
+    def test_write_off_then_add_found_stock(self):
+        remove = self.url + '?mode=remove'
+        damaged = {**self.data, 'counted': '2.25', 'reason': 'Damaged cartons'}
+        self.assertRedirects(self.client.post(remove, damaged), reverse('inventory_audit'))
+        write_off = StockMovement.objects.get()
+        self.assertEqual(write_off.after, Decimal('17.75'))
+        self.assertEqual(write_off.reason, 'Damaged cartons')
+        self.assertContains(self.client.post(remove, damaged), 'Open a fresh count')
+
+        found = dict(expected='17.75', last_movement=write_off.pk, counted='0.50', reason='Found in storage')
+        self.assertRedirects(self.client.post(self.url + '?mode=add', found), reverse('inventory_audit'))
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.quantity, Decimal('18.25'))
+        self.assertEqual(StockMovement.objects.latest('pk').change, Decimal('0.50'))
+        self.assertEqual(StockMovement.objects.count(), 2)
+
+    def test_invalid_relative_changes_leave_stock_and_ledger_untouched(self):
+        for mode, amount in [('remove', '20.01'), ('remove', '0'), ('add', '0'), ('add', '99999999.99')]:
+            with self.subTest(mode=mode, amount=amount):
+                response = self.client.post(self.url + '?mode=' + mode, {**self.data, 'counted': amount})
+                self.assertIn('counted', response.context['form'].errors)
+        self.assertEqual(self.client.post(self.url + '?mode=unknown', self.data).status_code, 404)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.quantity, 20)
+        self.assertFalse(StockMovement.objects.exists())
+
     def test_validation_access_and_write_failure_preserve_stock(self):
         for invalid in [{'reason': '  '}, {'counted': '-1'}, {'counted': '20'}, {'counted': '0.001'}]:
             self.assertTrue(self.client.post(self.url, {**self.data, **invalid}).context['form'].errors)
