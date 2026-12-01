@@ -3,7 +3,7 @@
 ## Provenance
 
 - Branch: `stress-test` created from `orm` (`e98fb947246a25447970e7732da3b005d7ef7ce4`).
-- Test module: [`store/test_stress.py`](../store/test_stress.py).
+- Test module: [`store/tests/test_stress.py`](../store/tests/test_stress.py).
 - Production application code was not modified on this branch.
 
 ## Execution Summary
@@ -13,25 +13,25 @@ Executed in the local Python 3.11 virtual environment (`./venv/bin/python`) with
 | Command | Discovered | Passed | Expected Failures | Unexpected Failures/Errors | Duration |
 |---|---:|---:|---:|---:|---:|
 | `python manage.py check` | — | 0 issues | — | 0 | — |
-| `python manage.py test store.test_stress -v 2` | 15 | 15 | 0 | 0 | 11.867 s |
+| `python manage.py test store.tests.test_stress -v 2` | 15 | 15 | 0 | 0 | 11.867 s |
 | `python manage.py test store -v 2` | 80 | 78 | 2 | 0 | 23.089 s |
 
-The two expected failures in `store` (`test_d01_json_array_should_return_400_not_500`, `test_d02_nan_quantity_should_return_400_not_500` in [`store/test_qa.py`](../store/test_qa.py)) correspond to open defects `QA-01` and `QA-02` documented in [`qa/DEFECTS.md`](../qa/DEFECTS.md).
+The two expected failures in `store` (`test_d01_json_array_should_return_400_not_500`, `test_d02_nan_quantity_should_return_400_not_500` in [`store/tests/test_qa.py`](../store/tests/test_qa.py)) correspond to open defects `QA-01` and `QA-02` documented in [`qa/DEFECTS.md`](../qa/DEFECTS.md).
 
 ## 1. Parameter Stress Matrix (`ParameterStressTests`)
 
-- **Catalog list (`GET /products/`, `store.catalog.product_list`)**:
+- **Catalog list (`GET /products/`, `store.views.catalog.product_list`)**:
   - `q`: empty, whitespace-only, exact/case-insensitive name, full/partial 13-digit barcode, Kazakh Cyrillic (`Құрт`, `Құр`), SQL/HTML characters (`"'<>%;--`, `<script>alert(1)</script>` verified escaped), 500-char string, non-matching term.
   - `low`: `''`, `'1'`, `'0'`, `'true'`, `'2'`, `'-1'`, `'yes'`.
   - `page`: `''`, `'1'`, `'2'`, `'0'`, `'-1'`, `'999999'`, `'abc'`.
-- **Catalog create & edit (`GET/POST /products/new/`, `/products/<pk>/edit/`, `ProductForm`, `store.catalog.product_edit`)**:
+- **Catalog create & edit (`GET/POST /products/new/`, `/products/<pk>/edit/`, `ProductForm`, `store.views.catalog.product_edit`)**:
   - `barcode`: `'0000000000000'`, `'9999999999999'`; invalid 12-digit, 14-digit, alphanumeric, whitespace-containing, negative, empty, and duplicate values on both create and edit.
   - `name`: 1-char, 200-char boundary, 201-char overflow, empty/whitespace, Kazakh Unicode + HTML payload (`<b>Сүт & Honey</b>` verified escaped in list rendering).
   - `category` / `supplier`: valid PKs, optional blank supplier (`SET_NULL`), missing PK (`999999`), empty, non-numeric.
   - `sale_price` & `min_quantity`: lower/upper `Decimal(10, 2)` boundaries (`0.01`/`0.00` to `99999999.99`), zero/negative, 11-digit overflow, 3-decimal precision, non-numeric, `NaN`, `Infinity`, `-Infinity`, empty.
   - `expiry_date`: past (`2020-01-01`), leap day (`2028-02-29`), far future (`2099-12-31`), invalid (`2026-02-30`, `not-a-date`), empty.
   - `quantity` injection on create/edit (always initialized to `0.00` on create and preserved via `update_fields` on edit), 404 on missing `pk`, 405 on unsupported HTTP methods (`POST` on list, `PUT`/`DELETE`/`PATCH` on list/edit/delete).
-- **Catalog delete (`GET/POST /products/<pk>/delete/`, `store.catalog.product_delete`)**:
+- **Catalog delete (`GET/POST /products/<pk>/delete/`, `store.views.catalog.product_delete`)**:
   - 404 on missing `pk`; `GET` renders confirmation without deleting; `POST` blocks stocked products, zero-stock products referenced by `SaleItem` (`RESTRICT`), and zero-stock products referenced by `StockReceiptItem` (`RESTRICT`); deletes unreferenced zero-stock products.
 - **Stock receipt (`receive_stock`, `POST /api/stock-receipt/`, `GET/POST /receive/`)**:
   - Role check (`PermissionDenied` for Cashier), empty items list, whitespace-padded barcodes, `0.01` minimum and `999999.99` × `9999.99` high boundaries, `today` vs `today - 1 day` expiry, zero/negative/non-numeric/`None` quantities and purchase prices, missing/invalid `supplier_id`, malformed JSON (`400`), `GET` (`405`), and HTML form errors on `/receive/`.
@@ -65,6 +65,6 @@ The two expected failures in `store` (`test_d01_json_array_should_return_400_not
 
 ## 4. Observations & Known Edge Cases
 
-- In `store/services.py` (`receive_stock`), `receipt.total_amount` is assigned `total` without `.quantize(Decimal('0.01'))` before `receipt.save()`, so an unrefreshed instance may hold extra decimal places in memory until `refresh_from_db()` reads the 2-decimal DB value (unlike `StockReceipt.post()`, which explicitly quantizes `total`).
+- In `store/services/receiving.py` (`receive_stock`), `receipt.total_amount` is assigned `total` without `.quantize(Decimal('0.01'))` before `receipt.save()`, so an unrefreshed instance may hold extra decimal places in memory until `refresh_from_db()` reads the 2-decimal DB value (unlike `StockReceipt.post()`, which explicitly quantizes `total`).
 - As previously documented in [`qa/DEFECTS.md`](../qa/DEFECTS.md) (`QA-01`, `QA-02`), `pos_checkout` and `stock_receipt_api` do not normalize non-object JSON payloads (such as `[]`) or non-finite decimals (`NaN`) before dictionary/comparison operations.
 - Under Django's default `:memory:` SQLite test configuration, `LiveServerTestCase` shares one `sqlite3` connection across WSGI threads via `connections_override`; concurrent HTTP requests against `:memory:` SQLite contend on that shared connection, whereas sequential HTTP requests over TCP/WSGI and separate-thread `StockReceipt.post()` calls with thread-local connections execute reliably.

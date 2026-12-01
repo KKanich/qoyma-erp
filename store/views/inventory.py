@@ -6,11 +6,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
-from .adjustments import StockChanged, post_adjustment, products_with_stock_version
+from store.forms import StockCountForm
+from store.models import StockMovement
+from store.reporting.excel import build_inventory_workbook
+from store.services.adjustments import StockChanged, post_adjustment, products_with_stock_version
 from .decorators import role_required
-from .excel_export import build_inventory_workbook
-from .forms import StockCountForm
-from .models import StockMovement
+
+
+WRITE_OFF_REASONS = {'expired': 'Expired stock', 'damaged': 'Damaged stock'}
 
 
 @role_required('Manager', 'Admin')
@@ -19,9 +22,10 @@ def adjust_stock(request, pk):
     mode = request.GET.get('mode', 'count')
     if mode not in StockCountForm.quantity_labels:
         raise Http404('Unknown adjustment type.')
+    reason = WRITE_OFF_REASONS.get(request.GET.get('reason')) if mode == 'remove' else None
     product = get_object_or_404(products_with_stock_version(), pk=pk)
     form = StockCountForm(request.POST if request.method == 'POST' else None, mode=mode, initial={
-        'expected': product.quantity, 'last_movement': product.last_move,
+        'expected': product.quantity, 'last_movement': product.last_move, 'reason': reason or '',
     })
     stale = False
     if request.method == 'POST' and form.is_valid():
@@ -40,6 +44,7 @@ def adjust_stock(request, pk):
             return redirect('inventory_audit')
     return render(request, 'store/adjust_stock.html', {
         'product': product, 'form': form, 'mode': mode, 'stale': stale,
+        'write_off_reasons': WRITE_OFF_REASONS, 'selected_reason': reason,
     })
 
 

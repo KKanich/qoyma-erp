@@ -6,9 +6,9 @@ from django.test import TestCase
 from django.urls import reverse
 from openpyxl import load_workbook
 
-from .models import StockMovement, StockReceipt, StockReceiptItem, Supplier, User
-from .services import receive_stock
-from .tests import make_product
+from store.models import StockMovement, StockReceipt, StockReceiptItem, Supplier, User
+from store.services.receiving import receive_stock
+from store.tests.factories import make_product
 
 
 class InventoryAuditTests(TestCase):

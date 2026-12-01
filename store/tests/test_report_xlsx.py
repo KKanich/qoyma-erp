@@ -9,9 +9,9 @@ from django.urls import reverse
 from django.utils import timezone
 from openpyxl import load_workbook
 
-from .excel_export import build_sales_workbook
-from .models import Category, Product, Sale, SaleItem, User
-from .reports import daily_sales_summary, sales_rows
+from store.reporting.excel import build_sales_workbook
+from store.models import Category, Product, Sale, SaleItem, User
+from store.reporting.sales import daily_sales_summary, sales_rows
 
 
 class ReportExcelTest(TestCase):

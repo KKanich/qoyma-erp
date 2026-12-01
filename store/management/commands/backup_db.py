@@ -5,7 +5,7 @@ from uuid import uuid4
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from store.db_backup import database_path, snapshot
+from store.management.db_backup import database_path, snapshot
 
 
 class Command(BaseCommand):

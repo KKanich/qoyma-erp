@@ -10,9 +10,9 @@ from django.db.models.deletion import RestrictedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
-from .decorators import role_required
-from .forms import ProductForm
-from .models import Product
+from store.views.decorators import role_required
+from store.forms import ProductForm
+from store.models import Product
 
 
 @role_required('Manager', 'Admin')

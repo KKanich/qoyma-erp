@@ -8,9 +8,9 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Sale, SaleItem, StockReceipt, StockReceiptItem, Supplier, User
-from .services import receive_stock
-from .tests import make_product
+from store.models import Sale, SaleItem, StockReceipt, StockReceiptItem, Supplier, User
+from store.services.receiving import receive_stock
+from store.tests.factories import make_product
 
 
 class QAIntegrationTests(TestCase):

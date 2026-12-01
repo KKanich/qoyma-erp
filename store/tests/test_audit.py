@@ -16,10 +16,10 @@ from django.urls import reverse
 from django.utils import timezone
 from openpyxl import load_workbook
 
-from .models import (Category, Product, Sale, SaleItem, StockMovement,
+from store.models import (Category, Product, Sale, SaleItem, StockMovement,
                      StockReceipt, StockReceiptItem, Supplier, User)
-from .services import receive_stock
-from .tests import make_product
+from store.services.receiving import receive_stock
+from store.tests.factories import make_product
 
 
 class StockMovementModelAndSchemaTests(TestCase):

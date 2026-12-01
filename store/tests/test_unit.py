@@ -7,9 +7,9 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import HttpResponse
 from django.test import RequestFactory, SimpleTestCase
 
-from .decorators import role_required
-from .models import Product, barcode_validator
-from .services import receive_stock
+from store.views.decorators import role_required
+from store.models import Product, barcode_validator
+from store.services.receiving import receive_stock
 
 
 class ProductValidationUnitTests(SimpleTestCase):

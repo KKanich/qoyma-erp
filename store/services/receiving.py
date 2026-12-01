@@ -12,7 +12,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from .models import Product, StockMovement, StockReceipt, StockReceiptItem
+from store.models import Product, StockMovement, StockReceipt, StockReceiptItem
 
 ALLOWED_ROLES = ('Manager', 'Admin')
 

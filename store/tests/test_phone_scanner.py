@@ -6,8 +6,8 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import ReceiptScanEvent, ReceiptScanSession, StockReceipt, Supplier, User
-from .tests import make_product
+from store.models import ReceiptScanEvent, ReceiptScanSession, StockReceipt, Supplier, User
+from store.tests.factories import make_product
 
 
 class PhoneScannerTests(TestCase):

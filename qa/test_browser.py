@@ -11,7 +11,7 @@ from openpyxl import load_workbook
 from playwright.sync_api import expect, sync_playwright
 
 from store.models import Sale, SaleItem, StockMovement, StockReceipt, Supplier, User
-from store.tests import make_product
+from store.tests.factories import make_product
 
 
 class BrowserJourneys(StaticLiveServerTestCase):
@@ -70,13 +70,13 @@ class BrowserJourneys(StaticLiveServerTestCase):
         self.login('browser-manager')
         self.page.get_by_role('link', name='Products', exact=True).click()
         self.page.get_by_role('link', name='Adjust stock').click()
-        self.page.get_by_role('link', name='Remove stock').click()
+        self.page.get_by_role('link', name='Damaged stock').click()
         amount = self.page.get_by_label('Quantity to remove')
         amount.fill('21')
         expect(self.page.locator('#adjustment-preview')).to_contain_text('exceeds the stock on hand')
         amount.fill('2.25')
         expect(self.page.locator('#adjustment-preview')).to_have_text('Change -2.25 · Stock after posting 17.75')
-        self.page.get_by_label('Reason for the difference').fill('Damaged stock')
+        expect(self.page.get_by_label('Reason for the difference')).to_have_value('Damaged stock')
         self.page.get_by_role('button', name='Post adjustment').click()
         row = self.page.get_by_role('row').filter(has_text='Damaged stock')
         expect(row.get_by_role('cell').nth(5)).to_have_text('-2.25')

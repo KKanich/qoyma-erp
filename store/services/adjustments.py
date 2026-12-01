@@ -4,7 +4,7 @@ from django.db import transaction
 from django.db.models import OuterRef, Subquery
 from django.db.models.functions import Coalesce, Round
 
-from .models import Product, StockMovement
+from store.models import Product, StockMovement
 
 
 class StockChanged(Exception):

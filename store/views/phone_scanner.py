@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import Product, ReceiptScanEvent, ReceiptScanSession, StockReceipt
+from store.models import Product, ReceiptScanEvent, ReceiptScanSession, StockReceipt
 
 
 def scanner_access(view):

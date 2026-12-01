@@ -3,7 +3,7 @@ from datetime import date
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from .models import Category, Product, Sale, SaleItem, Supplier, User
+from store.models import Category, Product, Sale, SaleItem, Supplier, User
 
 
 class CatalogTests(TestCase):

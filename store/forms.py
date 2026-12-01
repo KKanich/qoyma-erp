@@ -3,7 +3,7 @@ from decimal import Decimal
 from django import forms
 from django.core.exceptions import ValidationError
 
-from .adjustments import adjusted_balance
+from store.services.adjustments import adjusted_balance
 from .models import Product
 
 

@@ -9,10 +9,10 @@ from django.utils import timezone
 from openpyxl import load_workbook
 from openpyxl.chart import BarChart
 
-from .excel_export import build_sales_workbook
-from .models import Category, Product, Sale, SaleItem, User
-from .reports import daily_sales_summary, sales_rows
-from .tests import make_product
+from store.reporting.excel import build_sales_workbook
+from store.models import Category, Product, Sale, SaleItem, User
+from store.reporting.sales import daily_sales_summary, sales_rows
+from store.tests.factories import make_product
 
 
 class ReportExcelRegressionTests(TestCase):

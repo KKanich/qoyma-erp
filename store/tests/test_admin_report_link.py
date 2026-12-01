@@ -2,7 +2,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import User
+from store.models import User
 
 
 class AdminReportLinkTest(TestCase):

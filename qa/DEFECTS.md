@@ -11,7 +11,7 @@ tests. The QA branch records them without changing application behavior.
   authenticated request with its normal test CSRF bypass).
 - Expected: HTTP 400 with a clear invalid-request error.
 - Actual: HTTP 500; `pos_checkout` calls `.get()` on a list.
-- Regression: `store.test_qa.QAIntegrationTests.test_d01_json_array_should_return_400_not_500`.
+- Regression: `store.tests.test_qa.QAIntegrationTests.test_d01_json_array_should_return_400_not_500`.
 - Suggested fix for application developer: validate the top-level object, items
   list and each item object before reading fields. Add cases for `null`, numbers,
   strings and non-object items, then remove the expected-failure annotation.
@@ -24,7 +24,7 @@ tests. The QA branch records them without changing application behavior.
 - Expected: HTTP 400 and no sale or stock update.
 - Actual: HTTP 500; `Decimal('NaN')` parses but raises `InvalidOperation` when
   compared with zero outside the parsing exception handler.
-- Regression: `store.test_qa.QAIntegrationTests.test_d02_nan_quantity_should_return_400_not_500`.
+- Regression: `store.tests.test_qa.QAIntegrationTests.test_d02_nan_quantity_should_return_400_not_500`.
 - Suggested fix for application developer: reject non-finite decimals before
   comparison; review the same pattern in stock receipt quantities/prices. Add
   infinity and decimal-precision cases, then remove the annotation.

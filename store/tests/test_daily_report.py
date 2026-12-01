@@ -5,8 +5,8 @@ from decimal import Decimal
 from django.test import TestCase
 from django.utils import timezone
 
-from .models import Category, Product, Sale, SaleItem, User
-from .reports import daily_sales_summary
+from store.models import Category, Product, Sale, SaleItem, User
+from store.reporting.sales import daily_sales_summary
 
 
 class DailySalesSummaryTest(TestCase):

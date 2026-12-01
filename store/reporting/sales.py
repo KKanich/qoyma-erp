@@ -7,7 +7,7 @@ from decimal import Decimal
 from django.db.models import F, Sum
 from django.utils import timezone
 
-from .models import Product, Sale, SaleItem
+from store.models import Product, Sale, SaleItem
 
 
 def daily_sales_summary(day=None):

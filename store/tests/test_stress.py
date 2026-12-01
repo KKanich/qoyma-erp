@@ -26,7 +26,7 @@ from django.test import Client, LiveServerTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import (
+from store.models import (
     Category,
     Product,
     Sale,
@@ -37,8 +37,8 @@ from .models import (
     User,
     barcode_validator,
 )
-from .reports import daily_sales_summary
-from .services import receive_stock
+from store.reporting.sales import daily_sales_summary
+from store.services.receiving import receive_stock
 
 
 def make_barcode(num: int) -> str:

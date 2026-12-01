@@ -21,7 +21,7 @@ PowerShell example:
 
 ```powershell
 $env:SECRET_KEY = 'temporary-qa-only-key-not-for-deployment'
-python manage.py test store.test_unit -v 2
+python manage.py test store.tests.test_unit -v 2
 python manage.py test store -v 2
 python manage.py test qa.test_browser -v 2
 ```
@@ -44,9 +44,9 @@ expected failures are still open defects even when the job succeeds.
 
 | Layer | Source | Scope |
 |---|---|---|
-| Unit | `store/test_unit.py` | 8 tests of field validators, role guards and service preconditions. `SimpleTestCase` forbids database access. A mocked view checks that denied roles cannot invoke it. |
-| Integration | `store/tests.py`, `store/test_qa.py` | Existing 14 acceptance tests, 4 additional transaction/HTTP tests, and 2 expected-failure regression cases. Uses real Django models, middleware and a temporary test database. |
-| Backup integration | `store/test_backup.py` | 7 supplied tests exercise actual SQLite files and management commands. These are integration checks, not pure unit tests. |
+| Unit | `store/tests/test_unit.py` | 8 tests of field validators, role guards and service preconditions. `SimpleTestCase` forbids database access. A mocked view checks that denied roles cannot invoke it. |
+| Integration | `store/tests/test_acceptance.py`, `store/tests/test_qa.py` | Existing 14 acceptance tests, 4 additional transaction/HTTP tests, and 2 expected-failure regression cases. Uses real Django models, middleware and a temporary test database. |
+| Backup integration | `store/tests/test_backup.py` | 7 supplied tests exercise actual SQLite files and management commands. These are integration checks, not pure unit tests. |
 | Browser E2E | `qa/test_browser.py` | 3 Chromium journeys exercise rendered forms, login, CSRF, JavaScript cart/checkout, HTTP server, persistence, access denial and logout. No business API responses are mocked. |
 
 E01 follows manager receipt → logout → cashier login → sale → persisted stock →
@@ -59,7 +59,7 @@ and Django's [live-server testing support](https://docs.djangoproject.com/en/5.2
 ## Backup contribution and provenance
 
 The database developer supplied `qoyma-backup-testing-handoff.zip`. QA compared
-its `store/test_backup.py` with the tracked test file: they match after line-ending
+its original `store/test_backup.py` with the then-tracked test file: they match after line-ending
 normalization. The archive SHA-256 is:
 
 ```text

@@ -113,11 +113,11 @@ before claiming the target is met.
 
 ```bash
 python manage.py test store -v 2
-python manage.py test store.test_backup -v 2
+python manage.py test store.tests.test_backup -v 2
 ```
 
 The first command runs the full suite; the second runs the seven backup tests
-in `store/test_backup.py`. They cover recovery after deletion, unique snapshots,
+in `store/tests/test_backup.py`. They cover recovery after deletion, unique snapshots,
 committed WAL data versus uncommitted writes, overwrite refusal, live-path
 protection, missing/corrupt/empty inputs, foreign-key checks and timeout cleanup.
 Destructive scenarios use temporary databases, leaving the live database alone.

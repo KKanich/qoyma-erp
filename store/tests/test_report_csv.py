@@ -8,7 +8,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Category, Product, Sale, SaleItem, User
+from store.models import Category, Product, Sale, SaleItem, User
 
 
 class ReportCsvTest(TestCase):

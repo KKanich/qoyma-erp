@@ -6,9 +6,9 @@ from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 
-from .models import Product, StockMovement, Supplier, User
-from .services import receive_stock
-from .tests import make_product
+from store.models import Product, StockMovement, Supplier, User
+from store.services.receiving import receive_stock
+from store.tests.factories import make_product
 
 
 class ReceiptWorkflowIntegrationTests(TestCase):
@@ -78,7 +78,7 @@ class ReceiptMigrationIntegrationTests(TransactionTestCase):
                 stock_receipt=receipt, product=product, quantity='5', purchase_price='100',
             )
             MigrationExecutor(connection).migrate(latest)
-            from .models import StockReceipt
+            from store.models import StockReceipt
             migrated = StockReceipt.objects.get(pk=receipt.pk)
             self.assertTrue(migrated.posted)
             self.assertFalse(migrated.post())

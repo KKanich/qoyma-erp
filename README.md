@@ -20,7 +20,8 @@ presentation steps, implementation details and tests.
 Managers and Admins can open **Products → Adjust stock** and choose how to enter a correction.
 
 - **Physical count** sets the balance to the total counted on the shelf and in storage.
-- **Remove stock** writes off a known quantity. With 20 cartons on hand and two damaged, enter 2 to leave 18.
+- **Expired stock** and **Damaged stock** open a write-off with the reason filled in. With 20 cartons on hand and two damaged, choose **Damaged stock** and enter 2 to leave 18.
+- **Remove stock** lets you enter a different reason for a write-off.
 - **Add stock** records extra units found during a count. Use **Receive stock** for supplier deliveries.
 
 Review the change and resulting balance, select or type a reason, then post.
@@ -120,8 +121,8 @@ defects. Browser tests require `requirements-test.txt` and the Chromium install
 documented there; `python manage.py test store -v 2` runs the non-browser suite.
 
 The testing lead owns the backup test suite and formal verification report.
-The seven automated backup tests are in `store/test_backup.py`; run them with
-`python manage.py test store.test_backup -v 2`. They use temporary databases.
+The seven automated backup tests are in `store/tests/test_backup.py`; run them with
+`python manage.py test store.tests.test_backup -v 2`. They use temporary databases.
 See the backup runbook for the recovery drill and covered acceptance scenarios.
 
 | ID | What is checked | Source |
@@ -195,13 +196,13 @@ Cashier gets **403 Forbidden** on both pages.
 **Acceptance criteria:** `docs/daily_sales_report_criteria.md` (AC-D1…AC-D12)
 
 **Code:**
-- `store/reports.py` — `daily_sales_summary()` calculations
-- `store/views.py` — `report_page`, `report_csv`
+- `store/reporting/sales.py` — `daily_sales_summary()` calculations
+- `store/views/reports.py` — `report_page`, `report_csv`
 - `store/templates/store/report.html`, `store/templates/store/admin_index.html`
 
 **Tests:**
 ```bash
-python manage.py test store.test_daily_report store.test_report_page store.test_report_csv store.test_admin_report_link -v 2
+python manage.py test store.tests.test_daily_report store.tests.test_report_page store.tests.test_report_csv store.tests.test_admin_report_link -v 2
 ```
 
 
@@ -277,7 +278,7 @@ so camera decoding does not depend on a runtime CDN request. QR generation uses
 relay testing without camera hardware. It does not substitute for a real-device
 camera test on iOS/Android over HTTPS.
 
-Tests: `venv/bin/python manage.py test store.test_phone_scanner`.
+Tests: `venv/bin/python manage.py test store.tests.test_phone_scanner`.
 
 ### Local Wi-Fi camera demo (no public hosting)
 

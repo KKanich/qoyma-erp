@@ -5,10 +5,10 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 
-from ..decorators import role_required
-from ..excel_export import build_sales_workbook
+from store.views.decorators import role_required
+from store.reporting.excel import build_sales_workbook
 from ..models import Sale, SaleItem
-from ..reports import daily_sales_summary, sales_rows
+from store.reporting.sales import daily_sales_summary, sales_rows
 
 
 def _report_day(request):

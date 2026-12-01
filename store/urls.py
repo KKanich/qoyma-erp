@@ -1,7 +1,8 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import catalog, guide, inventory, phone_scanner, views
+from . import views
+from .views import catalog, guide, inventory, phone_scanner
 
 urlpatterns = [
     path('scanner/sessions/', phone_scanner.create_session, name='scanner_create'),

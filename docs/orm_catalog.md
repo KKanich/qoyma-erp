@@ -31,7 +31,7 @@ or schema migration is needed for this feature.
 | Update | GET/POST `/products/<id>/edit/` | fetch existing object, validate, save only catalog fields |
 | Delete | GET/POST `/products/<id>/delete/` | GET confirms; POST checks zero stock and deletes; relational restrictions preserve history |
 
-`store/catalog.py` implements the views; `store/forms.py` defines editable fields.
+`store/views/catalog.py` implements the views; `store/forms.py` defines editable fields.
 Templates render validation errors and escaped values. Mutations require POST,
 CSRF protection and the existing role decorator. Successful writes redirect to
 avoid accidental resubmission. Database integrity errors are handled outside a
@@ -46,7 +46,7 @@ claim to fix concurrency in the existing checkout workflow.
 ## Verification
 
 ```bash
-python manage.py test store.test_catalog -v 2
+python manage.py test store.tests.test_catalog -v 2
 python manage.py test store -v 1
 python manage.py check
 ```

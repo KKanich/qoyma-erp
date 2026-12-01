@@ -9,7 +9,7 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 
-from ..decorators import role_required
+from store.views.decorators import role_required
 from ..models import Product, Sale, SaleItem, StockMovement
 
 

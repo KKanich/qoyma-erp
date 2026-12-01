@@ -6,9 +6,9 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
 
-from ..decorators import role_required
+from store.views.decorators import role_required
 from ..models import Product, Supplier
-from ..services import receive_stock
+from store.services.receiving import receive_stock
 
 
 @role_required('Manager', 'Admin')
